@@ -4,22 +4,22 @@ Claude Code'i oskus (skill) eesti keele kirjutamiseks ja kontrollimiseks.
 
 ## Mis see on
 
-Claude kirjutab eesti keelt hästi, aga mitte veatult. Kõige sagedamad vead on need:
+Oskusel on kaks osa:
 
-- **Väljamõeldud liitsõnad.** Näiteks `paiksekiir` (õige on `päikesekiir`) või `suuskaaslane`. Need näevad välja nagu päris sõnad, aga sõnaraamatus neid ei ole.
-- **Tõlkekeel.** Inglise lause ülesehitus eesti sõnadega: „Toode omab garantiid“, „läbi äpi“, „meeskonna poolt tehtud“.
-- **Vormistus.** Valed jutumärgid ("tekst" asemel „tekst“), suur algustäht nuppudel, vale mõttekriips.
+- `SKILL.md`: kirjutamise reeglid (lauseehitus, tõlkekeel, vormistus). Claude loeb need enne eestikeelse teksti kirjutamist.
+- `scripts/check-all.py`: kontrollskript. See kontrollib sõnu sõnaraamatute ja keeletööriistade abil.
 
-Ükski keelemudel ei suuda oma eesti keelt ise usaldusväärselt kontrollida. Seepärast on oskuses kaks osa:
+Peamised vead, mida oskus leiab:
 
-1. **Kirjutamise reeglid** (`SKILL.md`, osa 1). Claude loeb need enne, kui kirjutab eestikeelset teksti.
-2. **Kontrollskript** (`scripts/check-all.py`). See kontrollib valmis teksti päris sõnaraamatute ja keeletööriistade abil.
+- olematud liitsõnad (`paiksekiir` → `päikesekiir`)
+- tõlkekeel („Toode omab garantiid“, „läbi äpi“)
+- vormistusvead (jutumärgid, suurtähed nuppudel, mõttekriips)
 
-Claude võtab oskuse kasutusele ise, kui kirjutad, tõlgid või kontrollid eestikeelset teksti. Eraldi käsku pole vaja.
+Oskus käivitub ise, kui töö puudutab eestikeelset teksti.
 
 ## Kust info tuleb
 
-Skript ei arva midagi ise. Iga kiht küsib vastust välisest allikast:
+Iga kiht kasutab eraldi allikat:
 
 | Kiht | Allikas | Kus töötab | Mida leiab |
 |---|---|---|---|
@@ -29,7 +29,7 @@ Skript ei arva midagi ise. Iga kiht küsib vastust välisest allikast:
 | 5. Ohumustrid | skripti sisse kirjutatud nimekiri | sinu arvutis | teadaolevad kirjavead (`varukopia` → `varukoopia`); kirillitsa täht ladina sõna sees (а/a, е/e, о/o) |
 | 6. TartuNLP (valikuline) | Tartu Ülikooli grammatikaparandaja (api.tartunlp.ai) | internetis | grammatikavead lauses |
 
-Kiht 4 on aeglane lugemine. Seda teeb Claude ise: ta loeb teksti lause kaupa ja kontrollib lause ülesehitust ja tähendust. Ükski tööriist seda ei tee.
+Kiht 4 on aeglane lugemine. Claude loeb teksti lause kaupa ja kontrollib lause ülesehitust ja tähendust.
 
 ## Kuidas see töötab
 

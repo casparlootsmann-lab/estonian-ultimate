@@ -1,24 +1,10 @@
 # estonian-ultimate
 
-Claude Code'i skill, mis aitab Claude'il paremini eesti keelt kirjutada.
+Claude Code'i skill eesti keele jaoks.
 
-Claude kipub eesti keeles tegema kolme sorti vigu. Ta mõtleb välja liitsõnu, mida pole olemas. Ta tõlgib inglise keelest liiga otse. Ja ta ajab sassi vormistuse.
+See annab Claude'ile reeglid, kuidas eesti keeles kirjutada. Lisaks on seal skript, mis kontrollib valmis teksti. Skript otsib trükivigu ja sõnu, mida sõnaraamatus pole. Selleks kasutab see Hunspelli, Tartu Ülikooli EstNLTK-d ja Eesti Keele Instituudi sõnaraamatuid (Ekilex).
 
-Skillis on kaks osa. `SKILL.md` on reeglid, mida Claude loeb enne eesti keeles kirjutamist. `scripts/check-all.py` on skript, mis käib valmis teksti läbi ja otsib sõnu, mida sõnaraamatus pole.
-
-Kui skill on paigaldatud, võtab Claude selle ise kasutusele iga kord, kui on vaja eesti keeles midagi kirjutada või kontrollida.
-
-## Kust skript info saab
-
-Skript kontrollib iga sõna mitmest kohast:
-
-- **Hunspell** koos LibreOffice'i eesti sõnastikuga leiab trükivead. Töötab sinu arvutis.
-- **EstNLTK** on Tartu Ülikooli keeletööriist. See leiab sõna algvormi ja jagab liitsõnad osadeks. Töötab samuti sinu arvutis.
-- **Ekilex** on Eesti Keele Instituudi sõnaraamatute andmebaas, sama, mis on Sõnaveebi taga. Skript küsib sealt üle kõik kahtlased sõnad ja kõik liitsõnad. Just see leiab väljamõeldud liitsõnad, sest Hunspell laseb need tavaliselt läbi.
-- Lisaks on skriptis nimekiri tuntud kirjavigadest. Samuti kontrollib skript, et ladina tähtedega sõna sees poleks vene tähte (а ja a näevad välja ühesugused).
-- Soovi korral saab teksti saata ka TartuNLP grammatikaparandajale (`--gec`).
-
-Lauseehitust ja tähendust ükski neist ei kontrolli. Selle jaoks on reeglid.
+Claude kasutab skilli ise, kui on vaja eesti keeles kirjutada või teksti kontrollida.
 
 ## Paigaldamine (Mac)
 
@@ -50,21 +36,3 @@ Lauseehitust ja tähendust ükski neist ei kontrolli. Selle jaoks on reeglid.
 6. Käivita Claude Code uuesti.
 
 Uuendamiseks: `cd ~/.claude/skills/estonian-ultimate && git pull`
-
-## Kasutamine käsurealt
-
-Skripti saab kasutada ka ilma Claude'ita:
-
-```bash
-C=~/.claude/skills/estonian-ultimate/scripts/check-all.py
-python3 $C "Tere, kuidas läheb?"                  # tekst
-python3 $C --words "päikesekiir paiksekiir"       # sõnad
-python3 $C --file tekst.txt                       # fail
-python3 $C --file index.html --extract-estonian   # eestikeelne tekst HTML-ist
-```
-
-Kui skript märgib sõna, mis on sinu arvates õige, vaata see Sõnaveebist (sonaveeb.ee) järele. Eesti keeles saab liitsõnu vabalt moodustada, nii et harva kasutatav õige liitsõna võib ka vahele jääda. Nimed märgitakse alati.
-
-## Privaatsus
-
-Ekilexi lähevad ainult üksikud sõnad. `--gec` saadab kogu teksti Tartu Ülikooli serverisse, nii et ära kasuta seda privaatse teksti peal.

@@ -2,7 +2,7 @@
 
 Claude Code'i skill, mis aitab Claude'il paremini eesti keelt kirjutada.
 
-Claude kipub eesti keeles tegema kolme sorti vigu. Ta mõtleb välja liitsõnu, mida pole olemas, näiteks „paiksekiir“ päris sõna „päikesekiir“ asemel. Ta tõlgib inglise keelest otse ja tulemus on „Toode omab garantiid“ või „läbi äpi“. Ja ta ajab sassi vormistuse: valed jutumärgid, suured tähed nuppudel jne.
+Claude kipub eesti keeles tegema kolme sorti vigu. Ta mõtleb välja liitsõnu, mida pole olemas. Ta tõlgib inglise keelest liiga otse. Ja ta ajab sassi vormistuse.
 
 Skillis on kaks osa. `SKILL.md` on reeglid, mida Claude loeb enne eesti keeles kirjutamist. `scripts/check-all.py` on skript, mis käib valmis teksti läbi ja otsib sõnu, mida sõnaraamatus pole.
 

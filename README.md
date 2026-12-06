@@ -1,70 +1,28 @@
 # estonian-ultimate
 
-Claude Code'i oskus (skill) eesti keele kirjutamiseks ja kontrollimiseks.
+Claude Code'i skill, mis aitab Claude'il paremini eesti keelt kirjutada.
 
-## Mis see on
+Claude kipub eesti keeles tegema kolme sorti vigu. Ta mõtleb välja liitsõnu, mida pole olemas, näiteks „paiksekiir“ päris sõna „päikesekiir“ asemel. Ta tõlgib inglise keelest otse ja tulemus on „Toode omab garantiid“ või „läbi äpi“. Ja ta ajab sassi vormistuse: valed jutumärgid, suured tähed nuppudel jne.
 
-Oskusel on kaks osa:
+Skillis on kaks osa. `SKILL.md` on reeglid, mida Claude loeb enne eesti keeles kirjutamist. `scripts/check-all.py` on skript, mis käib valmis teksti läbi ja otsib sõnu, mida sõnaraamatus pole.
 
-- `SKILL.md`: kirjutamise reeglid (lauseehitus, tõlkekeel, vormistus). Claude loeb need enne eestikeelse teksti kirjutamist.
-- `scripts/check-all.py`: kontrollskript. See kontrollib sõnu sõnaraamatute ja keeletööriistade abil.
+Kui skill on paigaldatud, võtab Claude selle ise kasutusele iga kord, kui on vaja eesti keeles midagi kirjutada või kontrollida.
 
-Peamised vead, mida oskus leiab:
+## Kust skript info saab
 
-- olematud liitsõnad (`paiksekiir` → `päikesekiir`)
-- tõlkekeel („Toode omab garantiid“, „läbi äpi“)
-- vormistusvead (jutumärgid, suurtähed nuppudel, mõttekriips)
+Skript kontrollib iga sõna mitmest kohast:
 
-Oskus käivitub ise, kui töö puudutab eestikeelset teksti.
+- **Hunspell** koos LibreOffice'i eesti sõnastikuga leiab trükivead. Töötab sinu arvutis.
+- **EstNLTK** on Tartu Ülikooli keeletööriist. See leiab sõna algvormi ja jagab liitsõnad osadeks. Töötab samuti sinu arvutis.
+- **Ekilex** on Eesti Keele Instituudi sõnaraamatute andmebaas, sama, mis on Sõnaveebi taga. Skript küsib sealt üle kõik kahtlased sõnad ja kõik liitsõnad. Just see leiab väljamõeldud liitsõnad, sest Hunspell laseb need tavaliselt läbi.
+- Lisaks on skriptis nimekiri tuntud kirjavigadest. Samuti kontrollib skript, et ladina tähtedega sõna sees poleks vene tähte (а ja a näevad välja ühesugused).
+- Soovi korral saab teksti saata ka TartuNLP grammatikaparandajale (`--gec`).
 
-## Kust info tuleb
+Lauseehitust ja tähendust ükski neist ei kontrolli. Selle jaoks on reeglid.
 
-Iga kiht kasutab eraldi allikat:
+## Paigaldamine (Mac)
 
-| Kiht | Allikas | Kus töötab | Mida leiab |
-|---|---|---|---|
-| 1. Hunspell | LibreOffice'i eesti õigekirjasõnastik `et_EE` | sinu arvutis | trükivead, puuduvad täpitähed |
-| 2. EstNLTK | Tartu Ülikooli keeletööriistad (Vabamorf ja liitsõnade jagaja) | sinu arvutis | tundmatud sõnavormid; jagab iga liitsõna osadeks ja leiab sõna algvormi |
-| 3. Ekilex | Eesti Keele Instituudi sõnaraamatute andmebaas (ekilex.ee). Sama andmebaas on Sõnaveebi taga, ÕS 2025 kaasa arvatud. | internetis | sõnad, mida ühestki sõnaraamatust ei leia. Ainult see kiht püüab kinni väljamõeldud liitsõnad. |
-| 5. Ohumustrid | skripti sisse kirjutatud nimekiri | sinu arvutis | teadaolevad kirjavead (`varukopia` → `varukoopia`); kirillitsa täht ladina sõna sees (а/a, е/e, о/o) |
-| 6. TartuNLP (valikuline) | Tartu Ülikooli grammatikaparandaja (api.tartunlp.ai) | internetis | grammatikavead lauses |
-
-Kiht 4 on aeglane lugemine. Claude loeb teksti lause kaupa ja kontrollib lause ülesehitust ja tähendust.
-
-## Kuidas see töötab
-
-1. Skript võtab sinu teksti ja jagab selle sõnadeks.
-2. Hunspell ja EstNLTK kontrollivad iga sõna sinu arvutis. See on kiire.
-3. Kahtlased sõnad ja **kõik liitsõnad** lähevad Ekilexi. Liitsõnad lähevad alati, sest Hunspell võtab vastu peaaegu iga liitsõna, ka väljamõeldud.
-4. Iga leid saab raskusastme selle järgi, mitu kihti sõna märkisid:
-   - **CRITICAL**: 3 või enam kihti
-   - **HIGH**: 2 kihti
-   - **MEDIUM**: ainult Ekilex või ohumuster
-   - **LOW**: ainult Hunspell või ainult morfoloogia
-5. Lõpus tuleb väljumiskood:
-   - `0`: puhas
-   - `1`: leiti vigu
-   - `2`: mõni kiht ei töötanud. See **ei ole** puhas tulemus.
-
-MEDIUM ainult Ekilexist tähendab: „seda sõna pole sõnaraamatus märksõnana“. Eesti keeles saab liitsõnu vabalt moodustada, nii et ka õige, aga harv liitsõna võib siia sattuda. Vaata see Sõnaveebist (sonaveeb.ee) järele ja otsusta ise.
-
-Nimed ja kaubamärgid märgitakse alati vigaseks. See on ootuspärane.
-
-## Kasutamine käsurealt
-
-```bash
-C=~/.claude/skills/estonian-ultimate/scripts/check-all.py
-python3 $C "Tere, kuidas läheb?"                  # tekst
-python3 $C --words "päikesekiir paiksekiir"       # sõnade nimekiri
-python3 $C --file tekst.txt                       # tekstifail
-python3 $C --file index.html --extract-estonian   # eestikeelsed laused HTML-ist või JS-ist
-python3 $C --gec --file tekst.txt                 # lisab kihi 6 (saadab kogu teksti TartuNLP-le)
-python3 $C --selftest                             # kontrollib, kas skript ise töötab
-```
-
-## Paigaldamine (macOS)
-
-1. Kopeeri oskus Claude Code'i:
+1. Kopeeri skill Claude Code'i:
    ```
    git clone https://github.com/casparlootsmann-lab/estonian-ultimate ~/.claude/skills/estonian-ultimate
    ```
@@ -79,30 +37,34 @@ python3 $C --selftest                             # kontrollib, kas skript ise t
    ```
    pip3 install "estnltk>=1.7.4"
    ```
-4. Hangi tasuta Ekilexi võti. Logi sisse aadressil https://ekilex.ee, ava oma profiil ja loo võti. Siis:
+4. Tee endale tasuta Ekilexi võti: logi sisse aadressil https://ekilex.ee, ava oma profiil ja loo võti. Siis:
    ```
    echo 'export EKILEX_API_KEY="sinu-võti"' >> ~/.zshrc
    ```
    Ava uus terminaliaken.
-5. Kontrolli:
+5. Kontrolli, kas kõik töötab:
    ```
    python3 ~/.claude/skills/estonian-ultimate/scripts/check-all.py --selftest
    ```
    Kõik read peavad olema `PASS`.
-6. Käivita Claude Code uuesti. Oskuse nimi on `estonian-ultimate`.
+6. Käivita Claude Code uuesti.
 
-Uuendamine: `cd ~/.claude/skills/estonian-ultimate && git pull`
+Uuendamiseks: `cd ~/.claude/skills/estonian-ultimate && git pull`
 
-Windowsis on sammud 2 ja 4 teistsugused. Skript otsib sõnastikku kaustast `~/Library/Spelling/`.
+## Kasutamine käsurealt
+
+Skripti saab kasutada ka ilma Claude'ita:
+
+```bash
+C=~/.claude/skills/estonian-ultimate/scripts/check-all.py
+python3 $C "Tere, kuidas läheb?"                  # tekst
+python3 $C --words "päikesekiir paiksekiir"       # sõnad
+python3 $C --file tekst.txt                       # fail
+python3 $C --file index.html --extract-estonian   # eestikeelne tekst HTML-ist
+```
+
+Kui skript märgib sõna, mis on sinu arvates õige, vaata see Sõnaveebist (sonaveeb.ee) järele. Eesti keeles saab liitsõnu vabalt moodustada, nii et harva kasutatav õige liitsõna võib ka vahele jääda. Nimed märgitakse alati.
 
 ## Privaatsus
 
-- Kihid 1, 2 ja 5 töötavad ainult sinu arvutis.
-- Kiht 3 saadab ekilex.ee-le üksikuid sõnu, mitte lauseid.
-- Kiht 6 (`--gec`) saadab **kogu teksti** aadressile api.tartunlp.ai. Ära kasuta seda privaatse teksti, kliendi teksti ega paroolide peal.
-
-## Piirangud
-
-- Skript leiab valed **sõnad**. Valet **lauset** see ei näe. Selleks on kirjutamise reeglid ja aeglane lugemine.
-- Õige sõna vales tähenduses läbib kõik kihid.
-- „Puhas“ tähendab ainult seda, et valesid sõnu ei leitud.
+Ekilexi lähevad ainult üksikud sõnad. `--gec` saadab kogu teksti Tartu Ülikooli serverisse, nii et ära kasuta seda privaatse teksti peal.
